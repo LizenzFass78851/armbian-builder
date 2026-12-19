@@ -6,6 +6,7 @@ on:
       - '.github/workflows/build.yml'
       - '.github/actions/armbian/**'
       - '.github/actions/clear_cache/**'
+      - '.github/actions/resolve_ubuntu_runners/**'
       - 'build.env'
 #  schedule:
 #    - cron: '02 15 */3 * 2'
@@ -62,34 +63,9 @@ jobs:
 
       - name: Resolve Ubuntu runners
         id: resolve_runners
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          UBUNTU_VERSION=$(gh api repos/actions/runner-images/contents/README.md \
-            --jq '
-              .content | gsub("\\s"; "") | @base64d | split("\n") as $lines |
-              ([$lines[] |
-                select(test("^\\| Ubuntu [0-9]+\\.[0-9]+<br>.*\\| x64 \\|.*`ubuntu-[0-9]+\\.[0-9]+`")) |
-                capture("Ubuntu (?<version>[0-9]+\\.[0-9]+)").version] |
-                unique |
-                sort_by(split(".") | map(tonumber)) |
-                last) as $version |
-              if $version == null then
-                error("Could not find a versioned x64 Ubuntu runner in actions/runner-images README")
-              elif any($lines[];
-                contains("Ubuntu \($version) Arm64") and
-                contains("`ubuntu-\($version)-arm`"))
-              then $version
-              else error("No matching ARM runner found for ubuntu-\($version)")
-              end
-            ' || true)
-          [ -n ${UBUNTU_VERSION} ] && HOST_X64_RUNNER="ubuntu-${UBUNTU_VERSION}"
-          [ -z ${UBUNTU_VERSION} ] && HOST_X64_RUNNER="ubuntu-latest"
-          [ -n ${UBUNTU_VERSION} ] && HOST_ARM_RUNNER="ubuntu-${UBUNTU_VERSION}-arm"
-          [ -z ${UBUNTU_VERSION} ] && HOST_ARM_RUNNER="ubuntu-latest"
-          echo "::notice::Resolved Ubuntu runners: $HOST_X64_RUNNER and $HOST_ARM_RUNNER"
-          echo "HOST_X64_RUNNER=$HOST_X64_RUNNER" >> "$GITHUB_OUTPUT"
-          echo "HOST_ARM_RUNNER=$HOST_ARM_RUNNER" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/resolve_ubuntu_runners
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Parse board_kernel_pairs
         id: parse
