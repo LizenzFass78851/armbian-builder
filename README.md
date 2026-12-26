@@ -28,3 +28,9 @@ See the [releases](https://github.com/LizenzFass78851/armbian-builder/releases) 
 ### Build state: 
 [![Build Armbian Image](https://github.com/LizenzFass78851/armbian-builder/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/LizenzFass78851/armbian-builder/actions/workflows/build.yml)
 [![Update Tagged Versions](https://github.com/LizenzFass78851/armbian-builder/actions/workflows/update_tagged_versions.yml/badge.svg?branch=main)](https://github.com/LizenzFass78851/armbian-builder/actions/workflows/update_tagged_versions.yml)
+
+> [!NOTE]
+> - The IMGs published there are split into 1.9 GB files each when the IMGs are bigger then 1.9 GB.
+>   - Put these back together under Linux using the cut command.
+>   - On Windows this is possible with 7zip.
+> - This automation uses the source code from [armbian/build](https://github.com/armbian/build) and this repository contains the source code for armbian/build so that the automation can provide these packages for the above-mentioned systems
